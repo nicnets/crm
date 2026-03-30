@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:developer.instantly.ai)",
+      "WebFetch(domain:app.theneo.io)",
+      "WebFetch(domain:help.instantly.ai)",
+      "WebFetch(domain:instantly.ai)",
+      "Skill(gsd:resume-work)",
+      "Bash(node:*)",
+      "Bash(cd /c/Users/force/crm && npx create-next-app@14 . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --no-git 2>&1)",
+      "Bash(tail:*)",
+      "Bash(cd C:/Users/force/crm && npx prisma init --datasource-provider postgresql 2>&1)",
+      "Bash(kill %1:*)",
+      "Bash(cd C:/Users/force/crm && npx prisma --version 2>&1)",
+      "Bash(cd C:/Users/force/crm && npx prisma validate 2>&1)",
+      "Bash(head:*)",
+      "Bash(cd C:/Users/force/crm && npx prisma generate 2>&1)",
+      "Bash(cd C:/Users/force/crm && npx tsc --noEmit 2>&1)",
+      "Bash(cd C:/Users/force/crm && docker compose up -d postgres 2>&1)",
+      "Bash(cd C:/Users/force/crm && npx prisma migrate dev --name init 2>&1)",
+      "Bash(cd C:/Users/force/crm && npm run db:seed 2>&1)",
+      "Bash(pkill:*)",
+      "Bash(curl:*)",
+      "Bash(cd:*)"
+    ]
+  }
+}

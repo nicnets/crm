@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  password      String
+  role          String         @default("member")
+  permissions   String[]
+  dailyEmailCap Int            @default(100)
+  createdAt     DateTime       @default(now())
+  leads         Lead[]         @relation("AssignedLeads")
+  activities    Activity[]
+  tasks         Task[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+}
+
+model Campaign {
+  id                  String   @id @default(cuid())
+  instantlyCampaignId String   @unique
+  name                String
+  status              String   @default("active")
+  assignmentMode      String   @default("manual")
+  assignedUserId      String?
+  leads               Lead[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Lead {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  firstName       String?
+  lastName        String?
+  company         String?
+  title           String?
+  phone           String?
+  website         String?
+  linkedinUrl     String?
+  status          String     @default("new")
+  tags            String[]
+  notes           String?
+  instantlyLeadId String?    @unique
+  campaignId      String?
+  campaign        Campaign?  @relation(fields: [campaignId], references: [id])
+  assignedToId    String?
+  assignedTo      User?      @relation("AssignedLeads", fields: [assignedToId], references: [id])
+  lockedBy        String?
+  lockedAt        DateTime?
+  nextActionAt    DateTime?
+  lastActivityAt  DateTime?
+  lostReason      String?
+  wonValue        Float?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  activities      Activity[]
+  tasks           Task[]
+  auditLogs       AuditLog[]
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  type        String
+  direction   String?
+  subject     String?
+  body        String?
+  fromEmail   String?
+  toEmail     String?
+  messageId   String?
+  threadId    String?
+  replyToId   String?
+  instantlyId String?  @unique
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([threadId])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  leadId      String
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id])
+  type        String    @default("follow_up")
+  title       String
+  dueAt       DateTime
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  subject   String
+  body      String
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WebhookLog {
+  id          String    @id @default(cuid())
+  eventType   String
+  payload     Json
+  status      String    @default("pending")
+  attempts    Int       @default(0)
+  error       String?
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  leadId    String?
+  lead      Lead?    @relation(fields: [leadId], references: [id])
+  action    String
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  type      String
+  title     String
+  body      String
+  leadId    String?
+  taskId    String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model Settings {
+  id                 String    @id @default("singleton")
+  instantlyApiKey    String?
+  webhookSecret      String?
+  syncEnabled        Boolean   @default(true)
+  roundRobinIndex    Int       @default(0)
+  emailNotifications Boolean   @default(true)
+  smtpHost           String?
+  smtpPort           Int?
+  smtpUser           String?
+  smtpPass           String?
+  lastSyncAt         DateTime?
+}
